@@ -1,0 +1,28 @@
+{
+  "name": "chainnote-contracts",
+  "version": "1.0.0",
+  "description": "ChainNote smart contracts built with Hardhat 3",
+  "private": true,
+  "scripts": {
+    "build:production": "hardhat build --build-profile production",
+    "check:sepolia": "hardhat run --network sepolia scripts/check-sepolia.ts",
+    "compile": "hardhat compile",
+    "deploy:local": "hardhat ignition deploy --network localhost ignition/modules/ChainNote.ts",
+    "deploy:sepolia": "hardhat ignition deploy --build-profile production --network sepolia --verify ignition/modules/ChainNote.ts",
+    "test": "hardhat test",
+    "node": "hardhat node"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-ignition": "^3.1.8",
+    "@nomicfoundation/hardhat-toolbox-viem": "^5.0.7",
+    "@types/node": "^22.20.1",
+    "forge-std": "github:foundry-rs/forge-std#v1.9.4",
+    "hardhat": "^3.12.0",
+    "typescript": "~6.0.3",
+    "viem": "^2.55.10"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-7ea97de6cc5f5915f6609ef2a71819f95595e30d",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "compilerType": "solc",
+  "toolVersions": {
+    "hardhat": "3.12.0"
+  },
+  "userSourceNameMap": {
+    "contracts/ChainNote.sol": "project/contracts/ChainNote.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/ChainNote.sol": {
+        "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.28;\n\n/// @title ChainNote\n/// @notice A public on-chain notebook where each note can only be changed by its author.\ncontract ChainNote {\n  uint256 public constant MAX_CONTENT_BYTES = 500;\n\n  struct Note {\n    uint256 id;\n    address author;\n    string content;\n    uint256 createdAt;\n    uint256 updatedAt;\n    bool deleted;\n  }\n\n  error EmptyContent();\n  error ContentTooLong(uint256 actualLength, uint256 maxLength);\n  error NoteNotFound(uint256 noteId);\n  error NotNoteAuthor(uint256 noteId, address caller);\n  error NoteAlreadyDeleted(uint256 noteId);\n\n  event NoteCreated(\n    uint256 indexed noteId,\n    address indexed author,\n    string content,\n    uint256 createdAt\n  );\n  event NoteUpdated(\n    uint256 indexed noteId,\n    address indexed author,\n    string content,\n    uint256 updatedAt\n  );\n  event NoteDeleted(\n    uint256 indexed noteId,\n    address indexed author,\n    uint256 deletedAt\n  );\n\n  uint256 private _nextNoteId = 1;\n  mapping(uint256 noteId => Note note) private _notes;\n  mapping(address author => uint256[] noteIds) private _authorNoteIds;\n\n  /// @notice Creates a note owned by the transaction sender.\n  /// @return noteId The new note's globally unique identifier.\n  function createNote(string calldata content) external returns (uint256 noteId) {\n    _validateContent(content);\n\n    noteId = _nextNoteId++;\n    _notes[noteId] = Note({\n      id: noteId,\n      author: msg.sender,\n      content: content,\n      createdAt: block.timestamp,\n      updatedAt: block.timestamp,\n      deleted: false\n    });\n    _authorNoteIds[msg.sender].push(noteId);\n\n    emit NoteCreated(noteId, msg.sender, content, block.timestamp);\n  }\n\n  /// @notice Updates an active note. Only its author may call this function.\n  function updateNote(uint256 noteId, string calldata content) external {\n    _validateContent(content);\n    Note storage note = _getExistingNote(noteId);\n    _requireAuthor(note, noteId);\n\n    if (note.deleted) {\n      revert NoteAlreadyDeleted(noteId);\n    }\n\n    note.content = content;\n    note.updatedAt = block.timestamp;\n\n    emit NoteUpdated(noteId, msg.sender, content, block.timestamp);\n  }\n\n  /// @notice Marks a note as deleted without erasing its public on-chain history.\n  function deleteNote(uint256 noteId) external {\n    Note storage note = _getExistingNote(noteId);\n    _requireAuthor(note, noteId);\n\n    if (note.deleted) {\n      revert NoteAlreadyDeleted(noteId);\n    }\n\n    note.deleted = true;\n    note.updatedAt = block.timestamp;\n\n    emit NoteDeleted(noteId, msg.sender, block.timestamp);\n  }\n\n  /// @notice Reads a note by ID, including a note that has been marked as deleted.\n  function getNote(uint256 noteId) external view returns (Note memory) {\n    return _getExistingNote(noteId);\n  }\n\n  /// @notice Returns the caller's active notes in creation order.\n  function getMyNotes() external view returns (Note[] memory) {\n    uint256[] storage noteIds = _authorNoteIds[msg.sender];\n    uint256 activeCount;\n\n    for (uint256 i = 0; i < noteIds.length; i++) {\n      if (!_notes[noteIds[i]].deleted) {\n        activeCount++;\n      }\n    }\n\n    Note[] memory activeNotes = new Note[](activeCount);\n    uint256 resultIndex;\n\n    for (uint256 i = 0; i < noteIds.length; i++) {\n      Note storage note = _notes[noteIds[i]];\n      if (!note.deleted) {\n        activeNotes[resultIndex++] = note;\n      }\n    }\n\n    return activeNotes;\n  }\n\n  function _validateContent(string calldata content) private pure {\n    uint256 contentLength = bytes(content).length;\n\n    if (contentLength == 0) {\n      revert EmptyContent();\n    }\n    if (contentLength > MAX_CONTENT_BYTES) {\n      revert ContentTooLong(contentLength, MAX_CONTENT_BYTES);\n    }\n  }\n\n  function _getExistingNote(uint256 noteId) private view returns (Note storage note) {\n    note = _notes[noteId];\n    if (note.author == address(0)) {\n      revert NoteNotFound(noteId);\n    }\n  }\n\n  function _requireAuthor(Note storage note, uint256 noteId) private view {\n    if (note.author != msg.sender) {\n      revert NotNoteAuthor(noteId, msg.sender);\n    }\n  }\n}\n"
+      }
+    }
+  }
+}

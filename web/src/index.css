@@ -1,0 +1,73 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600;700&family=Outfit:wght@400;500;600;700&display=swap');
+
+:root {
+  font-family: 'Outfit', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: #17211e;
+  background: #f5f1e8;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --ink: #17211e;
+  --muted: #6b756f;
+  --paper: #fffdf7;
+  --paper-deep: #eee8dc;
+  --line: #d9d2c6;
+  --teal: #0a776e;
+  --teal-dark: #075e58;
+  --teal-soft: #dceee8;
+  --orange: #d66a35;
+  --danger: #ad473d;
+  --shadow: 0 22px 65px rgba(41, 54, 49, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 84% 4%, rgba(10, 119, 110, 0.11), transparent 27rem),
+    radial-gradient(circle at 8% 38%, rgba(214, 106, 53, 0.09), transparent 22rem),
+    #f5f1e8;
+}
+
+button,
+textarea {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(10, 119, 110, 0.25);
+  outline-offset: 3px;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  color: #fff;
+  background: var(--teal);
+}
